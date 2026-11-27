@@ -14,7 +14,7 @@ Taken verbatim from hailo-ai/hailort-drivers commit 54350c4, which is not in
 the hailo8 branch as of v4.24.0. Drop this patch once the SRCREV moves past it.
 
 Upstream-Status: Backport [https://github.com/hailo-ai/hailort-drivers commit 54350c4]
-Signed-off-by: Manuel Podolszki <m.podolszki@phytec.de>
+Signed-off-by: Martin Podolszki <m.podolszki@phytec.de>
 ---
  linux/vdma/memory.c | 2 ++
  1 file changed, 2 insertions(+)

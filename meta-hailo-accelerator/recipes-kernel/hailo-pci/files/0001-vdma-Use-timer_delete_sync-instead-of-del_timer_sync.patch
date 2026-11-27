@@ -1,0 +1,48 @@
+From b79abc5bd292c5bbd402de023564f615caf142b0 Mon Sep 17 00:00:00 2001
+From: Martin Podolszki <m.podolszki@phytec.de>
+Date: Tue, 27 Oct 2026 17:16:49 +0100
+Subject: [PATCH] vdma: Use timer_delete_sync() instead of del_timer_sync()
+
+Current kernels no longer have del_timer_sync(), which since 6.2 was only
+kept as an alias of timer_delete_sync(), so the driver does not build
+against the i.MX95's 6.18 kernel:
+
+  vdma/monitor.c:53:5: error: implicit declaration of function
+  'del_timer_sync'
+
+Call timer_delete_sync() and map it back to del_timer_sync() for kernels
+older than 6.2, which do not have the new name.
+
+Upstream-Status: Pending
+Signed-off-by: Martin Podolszki <m.podolszki@phytec.de>
+---
+ linux/vdma/monitor.c | 8 +++++++-
+ 1 file changed, 7 insertions(+), 1 deletion(-)
+
+diff --git a/linux/vdma/monitor.c b/linux/vdma/monitor.c
+index dd95324..d15cea5 100644
+--- a/linux/vdma/monitor.c
++++ b/linux/vdma/monitor.c
+@@ -8,6 +8,12 @@
+ 
+ #include "monitor.h"
+ 
++#include <linux/version.h>
++
++#if LINUX_VERSION_CODE < KERNEL_VERSION(6, 2, 0)
++#define timer_delete_sync del_timer_sync
++#endif
++
+ static void mon_timer_callback(struct timer_list *timer)
+ {
+     struct hailo_vdma_monitor *monitor = container_of(timer, struct hailo_vdma_monitor, timer);
+@@ -50,5 +56,5 @@ long hailo_vdma_monitor_start(struct hailo_vdma_monitor *monitor)
+ 
+ void hailo_vdma_monitor_stop(struct hailo_vdma_monitor *monitor)
+ {
+-    del_timer_sync(&monitor->timer);
++    timer_delete_sync(&monitor->timer);
+ }
+-- 
+2.43.0
+

@@ -15,6 +15,16 @@ EXTRA_OECMAKE =  "-DCMAKE_LIBRARY_OUTPUT_DIRECTORY=${LIB_SRC_DIR} \
 EXTRA_OECMAKE:append = "-DCMAKE_EXPORT_NO_PACKAGE_REGISTRY=OFF "
 EXTRA_OECMAKE:append = "-DFETCHCONTENT_FULLY_DISCONNECTED=OFF "
 
+# Eigen comes from gitlab.com, which regularly refuses clones under load and
+# then fails do_configure. Fetch it through bitbake instead (DL_DIR, mirrors)
+# and point FetchContent at it. Same commit (3.4.0) in hailort 4.23 and 5.3.
+SRC_URI:append = " git://gitlab.com/libeigen/eigen.git;protocol=https;branch=3.4;name=eigen;destsuffix=eigen-src"
+SRCREV_eigen = "3147391d946bb4b6c68edd901f2add6ac1f31f8c"
+SRCREV_FORMAT ?= "default"
+EXTRA_OECMAKE:append = " -DFETCHCONTENT_SOURCE_DIR_EIGEN=${UNPACKDIR}/eigen-src "
+# eigen-src sits outside ${S} and ${B}, so map it too (buildpaths QA in -dbg)
+DEBUG_PREFIX_MAP:append = " -ffile-prefix-map=${UNPACKDIR}/eigen-src=${TARGET_DBGSRC_DIR}/eigen-src"
+
 python enable_network() {
     # Set the network flag to 1 as long as the build isn't offline.
     if (d.getVar('HAILORT_OFFLINE_BUILD_ENABLE') is None) or (d.getVar('HAILORT_OFFLINE_BUILD_ENABLE') == "0"):
@@ -77,3 +87,8 @@ do_unpack_from_tar_if_exists() {
     fi
 }
 do_unpack[postfuncs] += "do_unpack_from_tar_if_exists"
+
+# CMake 4 (wrynose) dropped compatibility with cmake_minimum_required < 3.5,
+# which the bundled third-party sources (e.g. CLI11) still declare. Older
+# CMake ignores this variable, so scarthgap/walnascar are unaffected.
+EXTRA_OECMAKE += "-DCMAKE_POLICY_VERSION_MINIMUM=3.5"

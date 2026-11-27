@@ -11,7 +11,7 @@ SRCREV = "5c346eddad1acc2d6b6a7cf661760279f63d274e"
 
 SRC_URI[tokenizers_cpp.sha256sum] = "5fa87d0425174667127488dc128b27e11ada4edb1d205b1ffa8bed44b9c9fed0"
 
-S = "${UNPACKDIR}/git"
+S = "${UNPACKDIR}/${BB_GIT_DEFAULT_DESTSUFFIX}"
 etcdir = "${D}/etc"
 
 inherit hailort-base
@@ -58,3 +58,9 @@ do_install:append() {
 }
 
 FILES:${PN} += "${bindir}/hailort_server ${sysconfdir}/default/hailort_server"
+
+# Git sources unpack to ${UNPACKDIR}/${BB_GIT_DEFAULT_DESTSUFFIX}: wrynose's
+# bitbake.conf sets that to ${BP} (and its insane check rejects a literal
+# S = "${UNPACKDIR}/${BB_GIT_DEFAULT_DESTSUFFIX}"); scarthgap/walnascar do not define it and unpack to
+# "git", which the default below matches.
+BB_GIT_DEFAULT_DESTSUFFIX ?= "git"

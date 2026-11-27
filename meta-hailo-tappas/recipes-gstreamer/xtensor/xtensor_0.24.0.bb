@@ -7,7 +7,7 @@ SRC_URI = "git://github.com/xtensor-stack/xtensor.git;name=xtensor;protocol=http
 LICENSE = "LICENSE"
 LIC_FILES_CHKSUM = "file://LICENSE;md5=5c67ec4d3eb9c5b7eed4c37e69571b93"
 
-S = "${WORKDIR}/git"
+S = "${UNPACKDIR}/${BB_GIT_DEFAULT_DESTSUFFIX}"
 RDEPENDS:${PN} += "xtl"
 
 do_install(){
@@ -16,3 +16,9 @@ do_install(){
 }
 
 FILES:${PN} += "/usr/include/* /usr/include/xtensor/*"
+
+# Git sources unpack to ${UNPACKDIR}/${BB_GIT_DEFAULT_DESTSUFFIX}: wrynose's
+# bitbake.conf sets that to ${BP} (and its insane check rejects a literal
+# S = "${UNPACKDIR}/${BB_GIT_DEFAULT_DESTSUFFIX}"); scarthgap/walnascar do not define it and unpack to
+# "git", which the default below matches.
+BB_GIT_DEFAULT_DESTSUFFIX ?= "git"

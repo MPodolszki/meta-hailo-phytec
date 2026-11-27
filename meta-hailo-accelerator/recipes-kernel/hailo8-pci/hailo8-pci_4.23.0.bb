@@ -12,7 +12,7 @@ SRC_URI = "git://git@github.com/hailo-ai/hailort-drivers.git;protocol=https;bran
 SRCREV = "ce1087bfe8132c99b41374e3128fc78612a3f492"
 
 # The patch touches linux/vdma/, above S -- apply it at the root of the clone.
-SRC_URI += "file://0001-vdma-take-mmap_read_lock-around-find_vma.patch;patchdir=${UNPACKDIR}/git"
+SRC_URI += "file://0001-vdma-take-mmap_read_lock-around-find_vma.patch;patchdir=${UNPACKDIR}/${BB_GIT_DEFAULT_DESTSUFFIX}"
 
 # The udev rule belongs with the driver that creates the node, not with
 # whichever application happens to need it: without it /dev/hailo0 stays
@@ -24,7 +24,7 @@ SRC_URI += "file://99-hailo.rules"
 
 inherit module
 
-S = "${UNPACKDIR}/git/linux/pcie"
+S = "${UNPACKDIR}/${BB_GIT_DEFAULT_DESTSUFFIX}/linux/pcie"
 
 EXTRA_OEMAKE += "KERNEL_DIR=${STAGING_KERNEL_DIR}"
 MAKE_TARGETS = "all"
@@ -36,3 +36,9 @@ do_install:append() {
 }
 
 FILES:${PN} += "${sysconfdir}/udev/rules.d/99-hailo.rules"
+
+# Git sources unpack to ${UNPACKDIR}/${BB_GIT_DEFAULT_DESTSUFFIX}: wrynose's
+# bitbake.conf sets that to ${BP} (and its insane check rejects a literal
+# S = "${UNPACKDIR}/${BB_GIT_DEFAULT_DESTSUFFIX}"); scarthgap/walnascar do not define it and unpack to
+# "git", which the default below matches.
+BB_GIT_DEFAULT_DESTSUFFIX ?= "git"

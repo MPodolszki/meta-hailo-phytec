@@ -1,0 +1,5 @@
+# hailo1x_pci names its nodes /dev/h1x-N, not /dev/hailoN like the Hailo-8's
+# driver, so 99-hailo.rules from hailo8-pci does not match them, and they come
+# up root:root 0600. Hand them to the video group as well, so that the demos,
+# which run as an ordinary user, can open a Hailo-10H.
+KERNEL=="h1x-*", GROUP="video", MODE="0660"

@@ -15,7 +15,7 @@ LIC_FILES_CHKSUM = "file://hailort/LICENSE;md5=800c77403398cedcbbbcd86d37f5e0ff 
 SRC_URI = "git://git@github.com/hailo-ai/hailort.git;protocol=https;branch=master"
 SRCREV = "d503417f2a0db186a838390fb08690c4ea0f415e"
 
-S = "${UNPACKDIR}/git"
+S = "${UNPACKDIR}/${BB_GIT_DEFAULT_DESTSUFFIX}"
 
 inherit hailort-base
 OECMAKE_TARGET_COMPILE = "libhailort"
@@ -39,3 +39,19 @@ do_install:append() {
 
 FILES:${PN} += "${libdir}/libhailort.so.${PV}"
 FILES:${PN}-dev += "${includedir}/hailort ${includedir}/hailort/* ${libdir}/libhailort.so"
+
+# debian.bbclass names these after libhailort.so, i.e. libhailort-dev etc.,
+# the same as the Hailo-8 recipe's. Keep the recipe name so both can be built
+# for one machine (phytec-accelerator-image ships both runtimes).
+DEBIAN_NOAUTONAME:${PN}-dev = "1"
+DEBIAN_NOAUTONAME:${PN}-dbg = "1"
+DEBIAN_NOAUTONAME:${PN}-src = "1"
+DEBIAN_NOAUTONAME:${PN}-staticdev = "1"
+DEBIAN_NOAUTONAME:${PN}-doc = "1"
+DEBIAN_NOAUTONAME:${PN}-locale = "1"
+
+# Git sources unpack to ${UNPACKDIR}/${BB_GIT_DEFAULT_DESTSUFFIX}: wrynose's
+# bitbake.conf sets that to ${BP} (and its insane check rejects a literal
+# S = "${UNPACKDIR}/${BB_GIT_DEFAULT_DESTSUFFIX}"); scarthgap/walnascar do not define it and unpack to
+# "git", which the default below matches.
+BB_GIT_DEFAULT_DESTSUFFIX ?= "git"

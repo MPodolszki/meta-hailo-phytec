@@ -11,8 +11,13 @@ SRCREV = "45e5fc53c6922fd6985febfc09399653497a2082"
 
 inherit module
 
-S = "${WORKDIR}/git/linux/integrated_nnc"
+S = "${UNPACKDIR}/${BB_GIT_DEFAULT_DESTSUFFIX}/linux/integrated_nnc"
 
 EXTRA_OEMAKE += "KERNEL_DIR=${STAGING_KERNEL_DIR}"
 MAKE_TARGETS = "all"
 MODULES_INSTALL_TARGET = "install"
+# Git sources unpack to ${UNPACKDIR}/${BB_GIT_DEFAULT_DESTSUFFIX}: wrynose's
+# bitbake.conf sets that to ${BP} (and its insane check rejects a literal
+# S = "${UNPACKDIR}/${BB_GIT_DEFAULT_DESTSUFFIX}"); scarthgap/walnascar do not define it and unpack to
+# "git", which the default below matches.
+BB_GIT_DEFAULT_DESTSUFFIX ?= "git"
